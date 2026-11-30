@@ -70,6 +70,8 @@ import {
   enrollInCourse,
   getCurrentUser,
   getApiErrorMessage,
+  isAuthenticated,
+  logout,
   type Enrollment,
 } from '../services/api';
 
@@ -401,14 +403,15 @@ function StudentDashboardContent() {
   const handleLogout = () => {
     setProfileMenuAnchor(null);
 
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('user');
+    // Clears both localStorage ("Remember me") and sessionStorage logins.
+    logout();
 
     navigate('/login', { replace: true });
   };
 
   const handleEnroll = async (courseId: number) => {
-    if (!localStorage.getItem('accessToken')) {
+    // The token lives in sessionStorage when "Remember me" is unticked.
+    if (!isAuthenticated()) {
       navigate('/login', { replace: true });
       return;
     }
